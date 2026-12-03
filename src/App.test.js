@@ -110,6 +110,29 @@ describe("App", () => {
     expect(wrapper.get('[data-testid="export-button"]').attributes("disabled")).toBeUndefined();
   });
 
+  it("recovers when a pending verification is replaced by an invalid file", async () => {
+    let finish;
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(() => new Promise((resolve) => { finish = resolve; })),
+    );
+    const wrapper = mount(App);
+
+    await uploadFile(wrapper, new File(["pixels"], "slow.png", { type: "image/png" }));
+    expect(wrapper.get('[data-testid="export-button"]').attributes("disabled")).toBeDefined();
+
+    await uploadFile(wrapper, new File(["text"], "notes.txt", { type: "text/plain" }));
+    expect(wrapper.text()).toContain("Please choose an image file.");
+    expect(wrapper.get('[data-testid="export-button"]').attributes("disabled")).toBeUndefined();
+
+    finish({ close: vi.fn() });
+    await flushPromises();
+    expect(wrapper.text()).toContain("Please choose an image file.");
+    expect(st(wrapper, '[data-testid="portrait"]').attributes("src")).toBe(
+      "/assets/cards/albert-einstein.jpg",
+    );
+  });
+
   it("keeps the previous portrait when the image is corrupt", async () => {
     vi.stubGlobal("createImageBitmap", vi.fn(async () => Promise.reject(new Error("bad data"))));
     const wrapper = mount(App);

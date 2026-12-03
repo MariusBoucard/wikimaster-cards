@@ -81,9 +81,11 @@ function changeRarity(id) {
 }
 
 async function handleUpload(file) {
+  if (exporting.value) return;
   const seq = ++uploadSeq;
   const error = validateImageFile(file);
   if (error) {
+    uploading.value = false;
     uploadError.value = error;
     return;
   }
