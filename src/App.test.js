@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import App from "./App.vue";
 
 const st = (wrapper, selector) => wrapper.get(`.stage ${selector}`);
@@ -13,6 +13,7 @@ const uploadFile = async (wrapper, file) => {
 describe("App", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("starts on the Einstein UR card", () => {
@@ -74,6 +75,19 @@ describe("App", () => {
 
     expect(st(wrapper, '[data-testid="portrait"]').attributes("src")).toBe("blob:portrait");
     expect(wrapper.text()).toContain("portrait.png");
+  });
+
+  it("keeps the previous portrait when the image is corrupt", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => Promise.reject(new Error("bad data"))));
+    const wrapper = mount(App);
+
+    await uploadFile(wrapper, new File(["nope"], "broken.png", { type: "image/png" }));
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("That image could not be read.");
+    expect(st(wrapper, '[data-testid="portrait"]').attributes("src")).toBe(
+      "/assets/cards/albert-einstein.jpg",
+    );
   });
 
   it("resets to the default card", async () => {

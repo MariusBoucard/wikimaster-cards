@@ -5,7 +5,7 @@ import CardForm from "./components/CardForm.vue";
 import ExampleBelt from "./components/ExampleBelt.vue";
 import { EXAMPLES } from "./examples";
 import { getRarity } from "./rarities";
-import { validateImageFile, exportFilename } from "./card-utils";
+import { validateImageFile, exportFilename, verifyImageFile } from "./card-utils";
 import { exportCard } from "./export";
 
 const DEFAULT_ID = "albert-einstein";
@@ -31,6 +31,7 @@ const preview = ref(null);
 const toast = reactive({ visible: false, message: "", kind: "success" });
 let toastTimer = null;
 let objectUrl = null;
+let uploadSeq = 0;
 
 function showToast(message, kind = "success") {
   toast.message = message;
@@ -50,6 +51,7 @@ function revokeObjectUrl() {
 }
 
 function applyExample(example) {
+  uploadSeq += 1;
   const previousUrl = objectUrl;
   objectUrl = null;
 
@@ -76,16 +78,25 @@ function changeRarity(id) {
   activeId.value = "";
 }
 
-function handleUpload(file) {
+async function handleUpload(file) {
+  const seq = ++uploadSeq;
   const error = validateImageFile(file);
   if (error) {
     uploadError.value = error;
     return;
   }
 
+  const readable = await verifyImageFile(file);
+  if (seq !== uploadSeq) return;
+  if (!readable) {
+    uploadError.value = "That image could not be read. Try another file.";
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
   revokeObjectUrl();
-  objectUrl = URL.createObjectURL(file);
-  card.image = objectUrl;
+  objectUrl = url;
+  card.image = url;
   fileName.value = file.name;
   uploadError.value = "";
   activeId.value = "";

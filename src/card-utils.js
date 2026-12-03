@@ -25,3 +25,15 @@ export function validateImageFile(file) {
   if (file.size > MAX_UPLOAD_BYTES) return "Image must be 20 MB or smaller.";
   return null;
 }
+
+export async function verifyImageFile(file) {
+  if (typeof globalThis.createImageBitmap !== "function") return true;
+
+  try {
+    const bitmap = await globalThis.createImageBitmap(file);
+    bitmap?.close?.();
+    return true;
+  } catch {
+    return false;
+  }
+}

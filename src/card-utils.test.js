@@ -1,11 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_UPLOAD_BYTES,
   exportFilename,
   formatStat,
   slugify,
   validateImageFile,
+  verifyImageFile,
 } from "./card-utils";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const imageFile = (size = 1024 * 1024, type = "image/png") => ({
   name: "portrait.png",
@@ -46,6 +51,30 @@ describe("validateImageFile", () => {
 
   it("accepts a normal image", () => {
     expect(validateImageFile(imageFile())).toBeNull();
+  });
+});
+
+describe("verifyImageFile", () => {
+  it("accepts an image the browser can decode", async () => {
+    const close = vi.fn();
+    const createImageBitmap = vi.fn(async () => ({ close }));
+    vi.stubGlobal("createImageBitmap", createImageBitmap);
+
+    await expect(verifyImageFile(imageFile())).resolves.toBe(true);
+    expect(createImageBitmap).toHaveBeenCalled();
+    expect(close).toHaveBeenCalled();
+  });
+
+  it("rejects corrupt image data", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => Promise.reject(new Error("bad data"))));
+
+    await expect(verifyImageFile(imageFile())).resolves.toBe(false);
+  });
+
+  it("passes through when the browser has no decoder", async () => {
+    vi.stubGlobal("createImageBitmap", undefined);
+
+    await expect(verifyImageFile(imageFile())).resolves.toBe(true);
   });
 });
 
