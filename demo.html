@@ -4,7 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>WikiMasters card — extracted CSS demo</title>
-    <link rel="stylesheet" href="card.css" />
+    <link rel="stylesheet" href="/card.css" />
+    <style>
+      html {
+        font-family: Inter, "Inter Fallback", sans-serif;
+        --font-heading: "Outfit", "Outfit Fallback";
+        --font-body: "Inter", "Inter Fallback";
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--color-background);
+        color: var(--color-foreground);
+        -webkit-font-smoothing: antialiased;
+        font-family: Inter, "Inter Fallback", sans-serif;
+      }
+      .wm-belt-preview { width: min(100%, 24rem); padding: 3rem 1rem; }
+    </style>
   </head>
   <body>
     <main class="wm-belt-preview">
@@ -17,7 +35,7 @@
             decoding="async"
             class="scale-[1.8] object-cover"
             style="position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent"
-            src="assets/rarity/ultra_rare.webp"
+            src="/assets/rarity/ultra_rare.webp"
           />
           <div class="absolute inset-x-0 top-0 z-20 h-[45%] bg-black/20">
             <img
@@ -27,7 +45,7 @@
               class="object-cover"
               style="position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent"
               sizes="240px"
-              src="assets/cards/albert-einstein.jpg"
+              src="/assets/cards/albert-einstein.jpg"
             />
             <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/50 to-transparent"></div>
           </div>

@@ -151,26 +151,6 @@ const fontFace = `
 @font-face{font-family:"Inter Fallback";src:local(Arial);ascent-override:90.44%;descent-override:22.52%;line-gap-override:0.0%;size-adjust:107.12%}
 `.trim();
 
-const supplement = `
-/* Page chrome used only by the demo, not part of the card itself. */
-html {
-  font-family: Inter, "Inter Fallback", sans-serif;
-  --font-heading: "Outfit", "Outfit Fallback";
-  --font-body: "Inter", "Inter Fallback";
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--color-background);
-  color: var(--color-foreground);
-  -webkit-font-smoothing: antialiased;
-  font-family: Inter, "Inter Fallback", sans-serif;
-}
-.wm-belt-preview { width: min(100%, 24rem); padding: 3rem 1rem; }
-`.trim();
-
 const output = [
   "/* WikiMasters card styles — extracted from the site CSS */",
   fontFace,
@@ -179,9 +159,8 @@ const output = [
   `@layer base{${serialize(layers.base.children)}}`,
   `@layer utilities{${serialize(utilities)}}`,
   serialize(extras),
-  supplement,
   "",
 ].join("\n");
 
-writeFileSync("card.css", output);
+writeFileSync("public/card.css", output);
 console.log("card.css:", output.length, "bytes; utilities:", utilities.length);
