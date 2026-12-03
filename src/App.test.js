@@ -1,0 +1,85 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mount } from "@vue/test-utils";
+import App from "./App.vue";
+
+const st = (wrapper, selector) => wrapper.get(`.stage ${selector}`);
+
+const uploadFile = async (wrapper, file) => {
+  const input = wrapper.get('[data-testid="file-input"]');
+  Object.defineProperty(input.element, "files", { value: [file], configurable: true });
+  await input.trigger("change");
+};
+
+describe("App", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("starts on the Einstein UR card", () => {
+    const wrapper = mount(App);
+    expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Albert Einstein");
+    expect(st(wrapper, '[data-testid="rarity-badge"]').text()).toBe("UR");
+    expect(wrapper.get('[data-testid="rarity-select"]').element.value).toBe("ur");
+  });
+
+  it("loads an example into the editor", async () => {
+    const wrapper = mount(App);
+    const ada = wrapper
+      .findAll('[data-testid="belt-item"]')
+      .find((item) => item.text().includes("Ada Lovelace"));
+    await ada.trigger("click");
+
+    expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Ada Lovelace");
+    expect(st(wrapper, '[data-testid="rarity-badge"]').text()).toBe("R");
+    expect(wrapper.get('[data-testid="rarity-select"]').element.value).toBe("r");
+  });
+
+  it("changes the frame and badge when the rarity changes", async () => {
+    const wrapper = mount(App);
+    await wrapper.get('[data-testid="rarity-select"]').setValue("l");
+    expect(st(wrapper, '[data-testid="rarity-badge"]').text()).toBe("L");
+  });
+
+  it("edits text and stats live", async () => {
+    const wrapper = mount(App);
+    await wrapper.get('[data-testid="name-input"]').setValue("");
+    await wrapper.get('[data-testid="description-input"]').setValue("New description");
+    await wrapper.get('[data-testid="attack-input"]').setValue("1234");
+
+    expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Untitled card");
+    expect(st(wrapper, '[data-testid="card-description"]').text()).toBe("New description");
+    expect(st(wrapper, '[data-testid="attack"]').text()).toMatch(/1[\s\u202f]234/);
+  });
+
+  it("rejects a non-image upload and clears the error when a card is loaded", async () => {
+    const wrapper = mount(App);
+    await uploadFile(wrapper, new File(["text"], "notes.txt", { type: "text/plain" }));
+    expect(wrapper.text()).toContain("Please choose an image file.");
+
+    const stonehenge = wrapper
+      .findAll('[data-testid="belt-item"]')
+      .find((item) => item.text().includes("Stonehenge"));
+    await stonehenge.trigger("click");
+
+    expect(wrapper.text()).not.toContain("Please choose an image file.");
+    expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Stonehenge");
+  });
+
+  it("shows a valid uploaded portrait", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:portrait");
+    URL.revokeObjectURL = vi.fn();
+    const wrapper = mount(App);
+
+    await uploadFile(wrapper, new File(["pixels"], "portrait.png", { type: "image/png" }));
+
+    expect(st(wrapper, '[data-testid="portrait"]').attributes("src")).toBe("blob:portrait");
+    expect(wrapper.text()).toContain("portrait.png");
+  });
+
+  it("resets to the default card", async () => {
+    const wrapper = mount(App);
+    await wrapper.get('[data-testid="name-input"]').setValue("Temporary");
+    await wrapper.get('[data-testid="reset-button"]').trigger("click");
+    expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Albert Einstein");
+  });
+});
