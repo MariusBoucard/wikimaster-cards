@@ -103,5 +103,5 @@ node build-css.mjs   # writes public/card.css
 node verify.mjs      # checks every class used by demo.html
 ```
 
-`demo.html` is kept as a standalone reference and is served at `/demo.html` by
-the dev server.
+`demo.html` is kept as a standalone reference and is built into `dist/demo.html`
+(served at `/demo.html` by both the dev server and `npm run preview`).

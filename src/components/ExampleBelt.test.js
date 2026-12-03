@@ -25,6 +25,15 @@ describe("ExampleBelt", () => {
     expect(wrapper.emitted("select")[0][0].id).toBe("stonehenge");
   });
 
+  it("renders real buttons that can be disabled", () => {
+    const wrapper = mount(ExampleBelt, {
+      props: { examples: EXAMPLES, activeId: "", disabled: true },
+    });
+    const items = wrapper.findAll('[data-testid="belt-item"]');
+    expect(items[0].element.tagName).toBe("BUTTON");
+    expect(items[0].attributes("disabled")).toBeDefined();
+  });
+
   it("selects with the keyboard", async () => {
     const wrapper = mount(ExampleBelt, {
       props: { examples: EXAMPLES, activeId: "" },

@@ -5,6 +5,7 @@ import { getRarity } from "../rarities";
 defineProps({
   examples: { type: Array, required: true },
   activeId: { type: String, default: "" },
+  disabled: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["select"]);
@@ -21,23 +22,23 @@ function select(example) {
       <span class="belt-head__hint">Click a card to load it into the editor</span>
     </div>
 
-    <div class="belt" role="list">
-      <div
-        v-for="example in examples"
-        :key="example.id"
-        class="belt__item"
-        :class="{ 'is-active': example.id === activeId }"
-        :style="{ '--item-color': getRarity(example.rarity).color }"
-        role="listitem"
-        tabindex="0"
-        data-testid="belt-item"
-        :aria-label="`Load ${example.name}`"
-        @click="select(example)"
-        @keydown.enter.prevent="select(example)"
-        @keydown.space.prevent="select(example)"
-      >
-        <CardPreview :card="example" :rarity="getRarity(example.rarity)" />
-      </div>
-    </div>
+    <ul class="belt">
+      <li v-for="example in examples" :key="example.id" class="belt__cell">
+        <button
+          type="button"
+          class="belt__item"
+          :class="{ 'is-active': example.id === activeId }"
+          :style="{ '--item-color': getRarity(example.rarity).color }"
+          :disabled="disabled"
+          data-testid="belt-item"
+          :aria-label="`Load ${example.name}`"
+          @click="select(example)"
+          @keydown.enter.prevent="select(example)"
+          @keydown.space.prevent="select(example)"
+        >
+          <CardPreview :card="example" :rarity="getRarity(example.rarity)" />
+        </button>
+      </li>
+    </ul>
   </section>
 </template>

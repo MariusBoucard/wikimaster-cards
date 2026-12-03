@@ -26,6 +26,7 @@ const activeId = ref(defaultExample.id);
 const uploadError = ref("");
 const fileName = ref("");
 const exporting = ref(false);
+const uploading = ref(false);
 const preview = ref(null);
 
 const toast = reactive({ visible: false, message: "", kind: "success" });
@@ -52,6 +53,7 @@ function revokeObjectUrl() {
 
 function applyExample(example) {
   uploadSeq += 1;
+  uploading.value = false;
   const previousUrl = objectUrl;
   objectUrl = null;
 
@@ -86,20 +88,25 @@ async function handleUpload(file) {
     return;
   }
 
-  const readable = await verifyImageFile(file);
-  if (seq !== uploadSeq) return;
-  if (!readable) {
-    uploadError.value = "That image could not be read. Try another file.";
-    return;
-  }
+  uploading.value = true;
+  try {
+    const readable = await verifyImageFile(file);
+    if (seq !== uploadSeq) return;
+    if (!readable) {
+      uploadError.value = "That image could not be read. Try another file.";
+      return;
+    }
 
-  const url = URL.createObjectURL(file);
-  revokeObjectUrl();
-  objectUrl = url;
-  card.image = url;
-  fileName.value = file.name;
-  uploadError.value = "";
-  activeId.value = "";
+    const url = URL.createObjectURL(file);
+    revokeObjectUrl();
+    objectUrl = url;
+    card.image = url;
+    fileName.value = file.name;
+    uploadError.value = "";
+    activeId.value = "";
+  } finally {
+    if (seq === uploadSeq) uploading.value = false;
+  }
 }
 
 function reset() {
@@ -107,14 +114,15 @@ function reset() {
 }
 
 async function handleExport() {
-  if (exporting.value) return;
+  if (exporting.value || uploading.value) return;
   exporting.value = true;
 
   try {
+    const filename = exportFilename({ rarity: rarityId.value, name: card.name });
     const dataUrl = await exportCard({ element: preview.value?.frame });
     const link = document.createElement("a");
     link.href = dataUrl;
-    link.download = exportFilename({ rarity: rarityId.value, name: card.name });
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -160,7 +168,12 @@ onBeforeUnmount(() => {
         <span class="intro__hint">6 rarities · live preview · 5× PNG</span>
       </section>
 
-      <ExampleBelt :examples="EXAMPLES" :active-id="activeId" @select="applyExample" />
+      <ExampleBelt
+        :examples="EXAMPLES"
+        :active-id="activeId"
+        :disabled="exporting"
+        @select="applyExample"
+      />
 
       <main class="workspace">
         <section class="stage" :style="{ '--stage-color': rarity.color }" aria-label="Card preview">
@@ -181,6 +194,7 @@ onBeforeUnmount(() => {
           :rarity="rarity"
           :upload-error="uploadError"
           :exporting="exporting"
+          :uploading="uploading"
           :file-name="fileName"
           @update="updateCard"
           @rarity="changeRarity"
@@ -199,7 +213,7 @@ onBeforeUnmount(() => {
       v-if="toast.visible"
       class="toast"
       :class="{ 'toast--error': toast.kind === 'error' }"
-      role="status"
+      :role="toast.kind === 'error' ? 'alert' : 'status'"
     >
       <span class="toast__dot" aria-hidden="true"></span>
       {{ toast.message }}

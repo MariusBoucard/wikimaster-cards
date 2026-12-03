@@ -62,6 +62,36 @@ describe("CardForm", () => {
     expect(wrapper.text()).toContain("big.png");
   });
 
+  it("announces upload errors and ties them to the file input", () => {
+    const wrapper = mountForm({ uploadError: "Image must be 20 MB or smaller." });
+    expect(wrapper.get('[data-testid="upload-error"]').attributes("role")).toBe("alert");
+    const input = wrapper.get('[data-testid="file-input"]');
+    expect(input.attributes("aria-invalid")).toBe("true");
+    expect(input.attributes("aria-describedby")).toBe("upload-error");
+  });
+
+  it("can clear a stat and normalizes it on blur", async () => {
+    const wrapper = mountForm();
+    const attack = wrapper.get('[data-testid="attack-input"]');
+    await attack.setValue("");
+    expect(wrapper.emitted("update").at(-1)).toEqual([{ attack: "" }]);
+    await attack.trigger("blur");
+    expect(wrapper.emitted("update").at(-1)).toEqual([{ attack: 0 }]);
+  });
+
+  it("locks the editor while exporting and the export while uploading", async () => {
+    const exporting = mountForm({ exporting: true });
+    expect(exporting.get('[data-testid="export-button"]').attributes("disabled")).toBeDefined();
+    expect(exporting.get('[data-testid="reset-button"]').attributes("disabled")).toBeDefined();
+    expect(exporting.get('[data-testid="rarity-select"]').attributes("disabled")).toBeDefined();
+    expect(exporting.get('[data-testid="file-input"]').attributes("disabled")).toBeDefined();
+    expect(exporting.get('[data-testid="name-input"]').attributes("disabled")).toBeDefined();
+
+    const uploading = mountForm({ uploading: true });
+    expect(uploading.get('[data-testid="export-button"]').attributes("disabled")).toBeDefined();
+    expect(uploading.get('[data-testid="name-input"]').attributes("disabled")).toBeUndefined();
+  });
+
   it("emits export and reset from the action buttons", async () => {
     const wrapper = mountForm();
     await wrapper.get('[data-testid="export-button"]').trigger("click");

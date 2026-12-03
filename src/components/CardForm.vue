@@ -8,6 +8,7 @@ const props = defineProps({
   rarity: { type: Object, required: true },
   uploadError: { type: String, default: "" },
   exporting: { type: Boolean, default: false },
+  uploading: { type: Boolean, default: false },
   fileName: { type: String, default: "" },
 });
 
@@ -18,6 +19,14 @@ const uploadLabel = computed(() => props.fileName || "Drop a portrait or browse"
 
 function updateField(field, value) {
   emit("update", { [field]: value });
+}
+
+function updateStat(field, raw) {
+  emit("update", { [field]: raw === "" ? "" : Number(raw) });
+}
+
+function normalizeStat(field, raw) {
+  emit("update", { [field]: Number(raw) || 0 });
 }
 
 function onFileChange(event) {
@@ -51,6 +60,7 @@ function onDrop(event) {
             data-testid="rarity-select"
             class="select"
             :value="rarityId"
+            :disabled="exporting"
             @change="emit('rarity', $event.target.value)"
           >
             <option v-for="option in RARITIES" :key="option.id" :value="option.id">
@@ -73,9 +83,13 @@ function onDrop(event) {
           @drop.prevent="onDrop"
         >
           <input
+            id="portrait-input"
             data-testid="file-input"
             type="file"
             accept="image/*"
+            :disabled="exporting"
+            :aria-invalid="uploadError ? 'true' : 'false'"
+            :aria-describedby="uploadError ? 'upload-error' : undefined"
             @change="onFileChange"
           />
           <img class="dropzone__thumb" :src="card.image" alt="" />
@@ -84,7 +98,9 @@ function onDrop(event) {
             <span class="dropzone__hint">PNG, JPG or WebP · max 20 MB</span>
           </span>
         </label>
-        <p v-if="uploadError" class="form__error">{{ uploadError }}</p>
+        <p v-if="uploadError" id="upload-error" data-testid="upload-error" class="form__error" role="alert">
+          {{ uploadError }}
+        </p>
       </div>
 
       <label class="field">
@@ -95,6 +111,7 @@ function onDrop(event) {
           type="text"
           maxlength="80"
           :value="card.name"
+          :disabled="exporting"
           placeholder="Card name"
           @input="updateField('name', $event.target.value)"
         />
@@ -107,6 +124,7 @@ function onDrop(event) {
           class="textarea"
           maxlength="200"
           :value="card.description"
+          :disabled="exporting"
           placeholder="A short description"
           @input="updateField('description', $event.target.value)"
         ></textarea>
@@ -122,7 +140,9 @@ function onDrop(event) {
             min="0"
             max="999999"
             :value="card.attack"
-            @input="updateField('attack', Number($event.target.value) || 0)"
+            :disabled="exporting"
+            @input="updateStat('attack', $event.target.value)"
+            @blur="normalizeStat('attack', $event.target.value)"
           />
         </label>
         <label class="field">
@@ -134,7 +154,9 @@ function onDrop(event) {
             min="0"
             max="999999"
             :value="card.defense"
-            @input="updateField('defense', Number($event.target.value) || 0)"
+            :disabled="exporting"
+            @input="updateStat('defense', $event.target.value)"
+            @blur="normalizeStat('defense', $event.target.value)"
           />
         </label>
       </div>
@@ -144,7 +166,7 @@ function onDrop(event) {
           data-testid="export-button"
           class="btn btn--primary"
           type="button"
-          :disabled="exporting"
+          :disabled="exporting || uploading"
           @click="emit('export')"
         >
           <span v-if="exporting" class="spinner" aria-hidden="true"></span>
@@ -170,6 +192,7 @@ function onDrop(event) {
           data-testid="reset-button"
           class="btn btn--ghost"
           type="button"
+          :disabled="exporting"
           @click="emit('reset')"
         >
           Reset

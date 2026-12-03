@@ -208,6 +208,7 @@ button {
   overflow-x: auto;
   padding: 6px 4px 16px;
   margin: -6px -4px -16px;
+  list-style: none;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
@@ -228,6 +229,7 @@ button {
 
 .belt__item {
   position: relative;
+  display: block;
   flex: none;
   padding: 0;
   border: 0;
@@ -236,6 +238,16 @@ button {
   scroll-snap-align: start;
   text-align: left;
   transition: filter 0.2s ease;
+}
+
+.belt__cell {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.belt__item:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .belt__item::after {
@@ -497,6 +509,7 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 12px;
   border: 1px dashed #3a423e;
   border-radius: 12px;
@@ -516,6 +529,11 @@ button {
 .dropzone.is-dragging {
   border-color: var(--color-accent);
   background: rgba(52, 211, 153, 0.08);
+}
+
+.dropzone:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 .dropzone.is-error {
@@ -542,10 +560,13 @@ button {
 }
 
 .dropzone__text {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .dropzone__title {
+  display: block;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--color-foreground);

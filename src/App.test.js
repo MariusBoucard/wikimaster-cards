@@ -77,6 +77,39 @@ describe("App", () => {
     expect(wrapper.text()).toContain("portrait.png");
   });
 
+  it("revokes the previous object URL when a portrait is replaced", async () => {
+    const urls = ["blob:first", "blob:second"];
+    URL.createObjectURL = vi.fn(() => urls.shift());
+    URL.revokeObjectURL = vi.fn();
+    const wrapper = mount(App);
+
+    await uploadFile(wrapper, new File(["one"], "one.png", { type: "image/png" }));
+    await flushPromises();
+    await uploadFile(wrapper, new File(["two"], "two.png", { type: "image/png" }));
+    await flushPromises();
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:first");
+    expect(st(wrapper, '[data-testid="portrait"]').attributes("src")).toBe("blob:second");
+  });
+
+  it("disables export while an image is being verified", async () => {
+    let finish;
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(() => new Promise((resolve) => { finish = resolve; })),
+    );
+    URL.createObjectURL = vi.fn(() => "blob:slow");
+    const wrapper = mount(App);
+
+    await uploadFile(wrapper, new File(["pixels"], "slow.png", { type: "image/png" }));
+    expect(wrapper.get('[data-testid="export-button"]').attributes("disabled")).toBeDefined();
+
+    finish({ close: vi.fn() });
+    await flushPromises();
+
+    expect(wrapper.get('[data-testid="export-button"]').attributes("disabled")).toBeUndefined();
+  });
+
   it("keeps the previous portrait when the image is corrupt", async () => {
     vi.stubGlobal("createImageBitmap", vi.fn(async () => Promise.reject(new Error("bad data"))));
     const wrapper = mount(App);
