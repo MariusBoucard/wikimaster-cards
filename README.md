@@ -1,72 +1,107 @@
-# WikiMasters card — CSS extraction
+# WikiMasters Card Studio
 
-This folder reproduces the "Albert Einstein" **UR** card from
-<https://www.wiki-masters.com/signup> with the site's own CSS, pruned down to
-the rules that the card actually uses.
+A local card builder for the WikiMasters card: pick a rarity, upload a portrait,
+edit the name, description, attack and defense, and export the card as a
+high-resolution PNG. Everything runs in the browser — uploads never leave your
+device.
 
-## Files
+The card markup and CSS are extracted from <https://www.wiki-masters.com>, so the
+preview matches the real card.
 
-| File | Purpose |
-| --- | --- |
-| `demo.html` | The exact card markup (only image URLs made local) + page shell |
-| `card.css` | Extracted styles: fonts, theme tokens, preflight, needed Tailwind utilities, `wm-belt` card animation |
-| `assets/rarity/ultra_rare.webp` | UR card background frame |
-| `assets/cards/albert-einstein.jpg` | Card portrait |
-| `assets/fonts/outfit-latin.woff2` | Outfit (headings) |
-| `assets/fonts/inter-latin.woff2` | Inter (body) |
-| `raw/a.css`, `raw/b.css` | Original stylesheets downloaded from the site (unmodified) |
-| `build-css.mjs` | Regenerates `card.css` from `raw/b.css` |
-| `verify.mjs` | Checks that every class used in `demo.html` exists in `card.css` |
+## Quick start
 
-## How to reuse
-
-1. Copy `card.css` and the `assets/` folder next to your page.
-2. Paste the card markup from `demo.html` (keep the utility classes).
-3. Link the stylesheet:
-
-```html
-<link rel="stylesheet" href="card.css" />
+```powershell
+npm install
+npm run dev
 ```
 
-The page background is dark (`#0c0d0c`). The card itself is opaque (the rarity
-artwork fills it), so it also works on other backgrounds; the outer shadow is
-tuned for dark backgrounds.
+Open the printed local URL (usually <http://localhost:5173>).
 
-## What was extracted
+Other scripts:
+
+```powershell
+npm test        # unit tests
+npm run build   # production build in dist/
+npm run preview # serve the production build
+```
+
+## Using the studio
+
+- **Example belt** — click any card to load its rarity, portrait and stats into
+  the editor.
+- **Rarity** — C, PC, R, SR, UR or L. Switches the frame artwork, badge label and
+  badge color.
+- **Portrait** — click the dropzone or drag an image onto it. PNG, JPG and WebP
+  up to 20 MB; the file stays in the browser as an object URL.
+- **Name / description / attack / defense** — the preview updates as you type.
+  Empty name renders as "Untitled card"; an empty description is hidden.
+- **Export PNG** — renders the inner 5:7 card frame at 5× device pixels, with
+  transparent rounded corners. The filename is
+  `wikimasters-<rarity>-<slug(name)>.png`.
+- **Reset** — restores the default Albert Einstein UR card.
+
+## Project layout
+
+```
+index.html                    Vite entry
+package.json                  vue, html-to-image, vite, @vitejs/plugin-vue
+vite.config.js                Vue plugin + jsdom test environment
+public/
+  card.css                    Extracted card styles (page chrome removed)
+  assets/fonts/*.woff2        Outfit + Inter
+  assets/rarity/*.webp        Six rarity frames
+  assets/cards/*              Example portraits
+src/
+  main.js
+  App.vue                     Card state, uploads, export, layout
+  ui.css                      App shell, form, gallery, toast, responsive rules
+  rarities.js                 Rarity config and colors
+  examples.js                 The eight example cards
+  card-utils.js               Stat formatting, slugs, upload validation
+  export.js                   Font/image waiting + html-to-image capture
+  components/CardPreview.vue  Extracted card markup driven by props
+  components/CardForm.vue     Inputs, dropzone, actions
+  components/ExampleBelt.vue  Horizontally scrollable gallery
+demo.html                     Standalone static card reference
+docs/superpowers/             Design and implementation plan
+raw/                          Original site stylesheets (regeneration source)
+build-css.mjs                 Regenerates public/card.css from raw/b.css
+verify.mjs                    Checks demo.html classes exist in the CSS
+```
+
+## The extracted card
 
 - **Theme tokens** (`@layer theme`): `--color-rarity-*`, `--font-heading`,
-  `--font-body`, spacing scale, Tailwind palette (`red-800`, `blue-800`,
-  `neutral-900`, …), breakpoints.
-- **Preflight/base** (`@layer base`): the box-sizing/margin/img resets that the
-  card relies on.
+  `--font-body`, spacing scale, the Tailwind palette used by the card, breakpoints.
+- **Preflight/base** (`@layer base`): the box-sizing/margin/img resets the card
+  relies on.
 - **Utilities** (`@layer utilities`): only the classes present in the card
-  markup, including the responsive widths:
-  - base `w-[11rem]` → 176 px
-  - `sm:w-[13rem]` (≥ 640 px) → 208 px
-  - `lg:w-[14rem]` (≥ 1024 px) → 224 px
-- **Custom rules** outside Tailwind layers: `@keyframes wm-belt`,
-  `.wm-belt-card` hover lift/transition, reduced-motion handling, `@property`
-  fallbacks.
-- **Fonts**: the Latin `Outfit` + `Inter` `@font-face` rules, rewritten to the
-  local files in `assets/fonts/`.
+  markup, including the site's responsive widths (176 px base, 208 px ≥ 640 px,
+  224 px ≥ 1024 px).
+- **Custom rules**: `@keyframes wm-belt`, `.wm-belt-card` hover lift/transition,
+  reduced-motion handling, `@property` fallbacks.
+- **Fonts**: Latin `Outfit` + `Inter` `@font-face` rules, rewritten to
+  `assets/fonts/`.
 
-The page-only rules at the bottom of `card.css` (`html`, `body`,
-`.wm-belt-preview`) are just for the demo; delete them to embed the card in an
-existing page.
+`public/card.css` is ~24 KB versus the site's ~239 KB full stylesheet because
+every unrelated utility was removed while keeping the original cascade and layer
+order. The page background and app chrome live in `src/ui.css`; the card itself is
+unchanged.
 
 ## Verifying fidelity
 
-The computed styles of the demo card were compared one-by-one against the live
-card at the same viewport (inner box, shadow, radius, badge position/glow,
-typography, icon sizes, gradient, colors). All values match exactly.
+The computed styles of the card were compared one-by-one against the live card at
+the same viewport (inner box, shadow, radius, badge position/glow, typography,
+icon sizes, gradient, colors). All values match exactly.
 
-`card.css` is ~25 KB vs. the site's ~239 KB full stylesheet, because every
-unrelated utility was removed while keeping the original cascade/layer order.
+## Regenerating the extracted CSS
 
-To regenerate after a site update:
+Save the site's updated stylesheet as `raw/b.css`, then:
 
 ```powershell
-# save the site's new CSS as raw/b.css, then:
-node build-css.mjs
-node verify.mjs
+node build-css.mjs   # writes public/card.css
+node verify.mjs      # checks every class used by demo.html
 ```
+
+`demo.html` is kept as a standalone reference and is served at `/demo.html` by
+the dev server.

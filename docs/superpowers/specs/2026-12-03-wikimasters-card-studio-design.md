@@ -1,7 +1,7 @@
 # WikiMasters Card Studio — design
 
 Date: 2026-12-03
-Status: awaiting approval
+Status: approved (implemented as planned; export raised to 5× during planning)
 
 ## Intent
 
@@ -22,7 +22,7 @@ identical to wiki-masters.com.
   attack, defense.
 - Card preview updates immediately; the frame, badge label and badge color follow
   the selected rarity.
-- Export the **card frame only** as a PNG at 4× device pixels.
+- Export the **card frame only** as a PNG at 5× device pixels.
 - Run locally with `npm install` and `npm run dev`.
 
 ## Non-goals
@@ -122,7 +122,7 @@ inline style uses it (matching the site markup).
 
 ### Export
 
-`toPng(cardFrameEl, { pixelRatio: 4, cacheBust: true })` from `html-to-image`,
+`toPng(cardFrameEl, { pixelRatio: 5, cacheBust: false })` from `html-to-image`,
 after `document.fonts.ready` and all preview images have decoded. The exported
 node is the inner 5:7 frame, so the PNG has the card's rounded-corner
 transparency and no surrounding padding. Filename:
@@ -182,7 +182,7 @@ docs/superpowers/specs/2026-12-03-wikimasters-card-studio-design.md
   the live site card.
 - Switching rarity updates frame + badge label/color.
 - File upload updates the portrait without a page reload.
-- Export produces a PNG with the expected 5:7 dimensions at 4× and a sensible
+- Export produces a PNG with the expected 5:7 dimensions at 5× and a sensible
   filename.
 - Example belt loads each card into the editor.
 
