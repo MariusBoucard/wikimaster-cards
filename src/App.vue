@@ -5,7 +5,8 @@ import CardForm from "./components/CardForm.vue";
 import ExampleBelt from "./components/ExampleBelt.vue";
 import { EXAMPLES } from "./examples";
 import { getRarity } from "./rarities";
-import { validateImageFile } from "./card-utils";
+import { validateImageFile, exportFilename } from "./card-utils";
+import { exportCard } from "./export";
 
 const DEFAULT_ID = "albert-einstein";
 const defaultExample = EXAMPLES.find((example) => example.id === DEFAULT_ID) ?? EXAMPLES[0];
@@ -49,7 +50,9 @@ function revokeObjectUrl() {
 }
 
 function applyExample(example) {
-  revokeObjectUrl();
+  const previousUrl = objectUrl;
+  objectUrl = null;
+
   card.image = example.image;
   card.name = example.name;
   card.description = example.description;
@@ -59,6 +62,8 @@ function applyExample(example) {
   activeId.value = example.id;
   fileName.value = "";
   uploadError.value = "";
+
+  if (previousUrl) URL.revokeObjectURL(previousUrl);
 }
 
 function updateCard(patch) {
@@ -90,8 +95,25 @@ function reset() {
   applyExample(defaultExample);
 }
 
-function handleExport() {
-  showToast("Preparing export…");
+async function handleExport() {
+  if (exporting.value) return;
+  exporting.value = true;
+
+  try {
+    const dataUrl = await exportCard({ element: preview.value?.frame });
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = exportFilename({ rarity: rarityId.value, name: card.name });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast("PNG exported.");
+  } catch (error) {
+    console.error(error);
+    showToast("Could not export the PNG. Please try again.", "error");
+  } finally {
+    exporting.value = false;
+  }
 }
 
 onBeforeUnmount(() => {
