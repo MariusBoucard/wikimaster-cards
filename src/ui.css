@@ -358,6 +358,14 @@ button {
   box-shadow: 0 0 8px color-mix(in srgb, var(--stage-color, #34d399) 70%, transparent);
 }
 
+/* Let the description use every line between the name and the stat row. */
+.wm-card-description {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 /* ── Form panel ──────────────────────────────────────────── */
 
 .panel {

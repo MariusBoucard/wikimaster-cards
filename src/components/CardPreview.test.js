@@ -44,6 +44,13 @@ describe("CardPreview", () => {
     expect(wrapper.find('[data-testid="card-description"]').exists()).toBe(false);
   });
 
+  it("lets a long description fill the space above the stats", () => {
+    const wrapper = mountPreview();
+    const description = wrapper.get('[data-testid="card-description"]');
+    expect(description.classes()).not.toContain("line-clamp-2");
+    expect(description.classes()).toContain("wm-card-description");
+  });
+
   it("exposes the frame element for export", () => {
     const wrapper = mountPreview();
     expect(wrapper.vm.frame).toBe(wrapper.get('[data-testid="frame"]').element);

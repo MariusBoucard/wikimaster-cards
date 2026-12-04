@@ -68,7 +68,7 @@ defineExpose({ frame });
         <p
           v-if="card.description"
           data-testid="card-description"
-          class="mt-1 line-clamp-2 shrink-0 text-[10.5px] leading-snug text-neutral-900/85"
+          class="wm-card-description mt-1 text-[10.5px] leading-snug text-neutral-900/85"
         >
           {{ card.description }}
         </p>
