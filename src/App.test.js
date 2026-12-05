@@ -152,4 +152,46 @@ describe("App", () => {
     await wrapper.get('[data-testid="reset-button"]').trigger("click");
     expect(st(wrapper, '[data-testid="card-name"]').text()).toBe("Albert Einstein");
   });
+
+  it("applies rotation and zoom to the staged portrait", async () => {
+    const wrapper = mount(App);
+    const portraitArea = st(wrapper, '[data-testid="portrait-area"]');
+
+    await wrapper.get('[data-testid="rotate-right"]').trigger("click");
+    expect(portraitArea.attributes("data-rotation")).toBe("90");
+
+    await wrapper.get('[data-testid="zoom-input"]').setValue("2");
+    expect(portraitArea.attributes("data-zoom")).toBe("2");
+
+    await wrapper.get('[data-testid="framing-reset"]').trigger("click");
+    expect(portraitArea.attributes("data-rotation")).toBe("0");
+    expect(portraitArea.attributes("data-zoom")).toBe("1");
+  });
+
+  it("resets the framing when another card is loaded", async () => {
+    const wrapper = mount(App);
+    await wrapper.get('[data-testid="rotate-left"]').trigger("click");
+    expect(st(wrapper, '[data-testid="portrait-area"]').attributes("data-rotation")).toBe("270");
+
+    const ada = wrapper
+      .findAll('[data-testid="belt-item"]')
+      .find((item) => item.text().includes("Ada Lovelace"));
+    await ada.trigger("click");
+
+    expect(st(wrapper, '[data-testid="portrait-area"]').attributes("data-rotation")).toBe("0");
+  });
+
+  it("resets the framing when a new portrait is uploaded", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:framed");
+    URL.revokeObjectURL = vi.fn();
+    const wrapper = mount(App);
+
+    await wrapper.get('[data-testid="rotate-right"]').trigger("click");
+    await wrapper.get('[data-testid="zoom-input"]').setValue("3");
+    await uploadFile(wrapper, new File(["pixels"], "portrait.png", { type: "image/png" }));
+
+    const portraitArea = st(wrapper, '[data-testid="portrait-area"]');
+    expect(portraitArea.attributes("data-rotation")).toBe("0");
+    expect(portraitArea.attributes("data-zoom")).toBe("1");
+  });
 });

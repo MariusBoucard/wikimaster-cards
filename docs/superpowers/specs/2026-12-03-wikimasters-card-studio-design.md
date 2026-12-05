@@ -1,7 +1,8 @@
 # WikiMasters Card Studio — design
 
 Date: 2026-12-03
-Status: approved (implemented as planned; export raised to 5× during planning)
+Status: approved (implemented as planned; export raised to 5× during planning;
+portrait framing added later)
 
 ## Intent
 
@@ -127,6 +128,28 @@ after `document.fonts.ready` and all preview images have decoded. The exported
 node is the inner 5:7 frame, so the PNG has the card's rounded-corner
 transparency and no surrounding padding. Filename:
 `wikimasters-<rarity>-<slug(name)>.png`. Export errors surface in a small toast.
+
+### Portrait framing
+
+The portrait can be rotated in 90° steps and framed inside its fixed area:
+
+- Drag the portrait directly on the card to reposition it (arrow keys nudge when
+  the area is focused).
+- Buttons rotate the image 90° left or right; rotation recenters the image and
+  keeps the current zoom.
+- A zoom slider runs from 1× to 4×. Zoom 1× is the minimum that still covers the
+  whole portrait area, so there is never a letterbox.
+- Reset framing returns to 0° / 1× / centered. Loading an example or uploading a
+  new portrait also resets the framing.
+
+Framing state is `{ rotation, zoom, positionX, positionY }`, where the positions
+use the CSS `object-position` convention (0 = left/top edge, 100 = right/bottom).
+The image is laid out at its natural size, rotated, then scaled by
+`max(frameWidth / footprintWidth, frameHeight / footprintHeight) * zoom`.
+Quarter turns swap the footprint, so the same cover rule keeps the area filled.
+Pointer deltas are converted from screen pixels through the stage scale, then
+applied as position percentages clamped to 0–100. The transform lives on the
+live DOM, so the PNG export captures the chosen framing.
 
 ### Styling
 

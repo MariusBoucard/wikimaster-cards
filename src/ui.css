@@ -366,6 +366,125 @@ button {
   overflow-wrap: anywhere;
 }
 
+/* ── Portrait framing ────────────────────────────────────── */
+
+.wm-portrait {
+  position: absolute;
+  overflow: hidden;
+}
+
+.wm-portrait--interactive {
+  cursor: grab;
+  touch-action: none;
+}
+
+.wm-portrait--interactive.is-dragging {
+  cursor: grabbing;
+}
+
+.wm-portrait--interactive:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.wm-portrait__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  transform-origin: 50% 50%;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.wm-portrait__img--fallback {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: cover;
+}
+
+.framing__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-light);
+  color: var(--color-foreground);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-border) 55%, var(--color-accent));
+  background: #222825;
+}
+
+.icon-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.framing__reset {
+  margin-left: auto;
+  height: 38px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+.framing__zoom {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-foreground);
+  opacity: 0.72;
+}
+
+.framing__zoom-label {
+  letter-spacing: 0.02em;
+}
+
+.framing__range {
+  width: 100%;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.framing__range:disabled {
+  cursor: progress;
+}
+
+.framing__value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
 /* ── Form panel ──────────────────────────────────────────── */
 
 .panel {

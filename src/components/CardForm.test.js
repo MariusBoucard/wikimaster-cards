@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import CardForm from "./CardForm.vue";
 import { getRarity } from "../rarities";
+import { createFraming } from "../portrait";
 
 const card = {
   image: "/assets/cards/albert-einstein.jpg",
@@ -98,5 +99,38 @@ describe("CardForm", () => {
     await wrapper.get('[data-testid="reset-button"]').trigger("click");
     expect(wrapper.emitted("export")).toHaveLength(1);
     expect(wrapper.emitted("reset")).toHaveLength(1);
+  });
+
+  it("rotates the portrait framing by 90 degrees", async () => {
+    const wrapper = mountForm({ framing: createFraming() });
+
+    await wrapper.get('[data-testid="rotate-right"]').trigger("click");
+    expect(wrapper.emitted("framing")[0]).toEqual([
+      { rotation: 90, zoom: 1, positionX: 50, positionY: 50 },
+    ]);
+  });
+
+  it("updates the zoom and resets the framing", async () => {
+    const wrapper = mountForm({ framing: createFraming() });
+
+    await wrapper.get('[data-testid="zoom-input"]').setValue("2.5");
+    expect(wrapper.emitted("framing").at(-1)).toEqual([{ zoom: 2.5 }]);
+
+    await wrapper.get('[data-testid="framing-reset"]').trigger("click");
+    expect(wrapper.emitted("framing").at(-1)).toEqual([createFraming()]);
+  });
+
+  it("shows the current zoom percentage", () => {
+    const wrapper = mountForm({ framing: { ...createFraming(), zoom: 1.75 } });
+    expect(wrapper.text()).toContain("175%");
+  });
+
+  it("locks the framing controls while exporting", () => {
+    const wrapper = mountForm({ exporting: true, framing: createFraming() });
+
+    expect(wrapper.get('[data-testid="rotate-left"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('[data-testid="rotate-right"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('[data-testid="zoom-input"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('[data-testid="framing-reset"]').attributes("disabled")).toBeDefined();
   });
 });

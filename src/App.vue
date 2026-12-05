@@ -6,6 +6,7 @@ import ExampleBelt from "./components/ExampleBelt.vue";
 import { EXAMPLES } from "./examples";
 import { getRarity } from "./rarities";
 import { validateImageFile, exportFilename, verifyImageFile } from "./card-utils";
+import { createFraming, normalizeFraming } from "./portrait";
 import { exportCard } from "./export";
 
 const DEFAULT_ID = "albert-einstein";
@@ -22,6 +23,7 @@ const card = reactive({
 
 const rarityId = ref(defaultExample.rarity);
 const rarity = computed(() => getRarity(rarityId.value));
+const framing = reactive(createFraming());
 const activeId = ref(defaultExample.id);
 const uploadError = ref("");
 const fileName = ref("");
@@ -66,8 +68,13 @@ function applyExample(example) {
   activeId.value = example.id;
   fileName.value = "";
   uploadError.value = "";
+  Object.assign(framing, createFraming());
 
   if (previousUrl) URL.revokeObjectURL(previousUrl);
+}
+
+function updateFraming(patch) {
+  Object.assign(framing, normalizeFraming({ ...framing, ...patch }));
 }
 
 function updateCard(patch) {
@@ -106,6 +113,7 @@ async function handleUpload(file) {
     fileName.value = file.name;
     uploadError.value = "";
     activeId.value = "";
+    Object.assign(framing, createFraming());
   } finally {
     if (seq === uploadSeq) uploading.value = false;
   }
@@ -181,7 +189,14 @@ onBeforeUnmount(() => {
         <section class="stage" :style="{ '--stage-color': rarity.color }" aria-label="Card preview">
           <div class="stage__frame">
             <div class="stage__card">
-              <CardPreview ref="preview" :card="card" :rarity="rarity" />
+              <CardPreview
+                ref="preview"
+                :card="card"
+                :rarity="rarity"
+                :framing="framing"
+                interactive
+                @framing="updateFraming"
+              />
             </div>
           </div>
           <p class="stage__caption">
@@ -194,12 +209,14 @@ onBeforeUnmount(() => {
           :card="card"
           :rarity-id="rarityId"
           :rarity="rarity"
+          :framing="framing"
           :upload-error="uploadError"
           :exporting="exporting"
           :uploading="uploading"
           :file-name="fileName"
           @update="updateCard"
           @rarity="changeRarity"
+          @framing="updateFraming"
           @upload="handleUpload"
           @export="handleExport"
           @reset="reset"

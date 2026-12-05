@@ -1,21 +1,32 @@
 <script setup>
 import { computed, ref } from "vue";
 import { RARITIES } from "../rarities";
+import { createFraming, MAX_ZOOM, MIN_ZOOM, rotateFraming } from "../portrait";
 
 const props = defineProps({
   card: { type: Object, required: true },
   rarityId: { type: String, required: true },
   rarity: { type: Object, required: true },
+  framing: { type: Object, default: () => createFraming() },
   uploadError: { type: String, default: "" },
   exporting: { type: Boolean, default: false },
   uploading: { type: Boolean, default: false },
   fileName: { type: String, default: "" },
 });
 
-const emit = defineEmits(["update", "rarity", "upload", "export", "reset"]);
+const emit = defineEmits(["update", "rarity", "framing", "upload", "export", "reset"]);
 
 const dragging = ref(false);
 const uploadLabel = computed(() => props.fileName || "Drop a portrait or browse");
+const zoomLabel = computed(() => `${Math.round(props.framing.zoom * 100)}%`);
+
+function rotate(direction) {
+  emit("framing", rotateFraming(props.framing, direction));
+}
+
+function setZoom(event) {
+  emit("framing", { zoom: Number(event.target.value) });
+}
 
 function updateField(field, value) {
   emit("update", { [field]: value });
@@ -101,6 +112,85 @@ function onDrop(event) {
         <p v-if="uploadError" id="upload-error" data-testid="upload-error" class="form__error" role="alert">
           {{ uploadError }}
         </p>
+      </div>
+
+      <div class="field framing">
+        <span class="field__label">
+          Framing
+          <span class="field__hint">drag the portrait to reposition</span>
+        </span>
+        <div class="framing__toolbar">
+          <button
+            data-testid="rotate-left"
+            class="icon-btn"
+            type="button"
+            title="Rotate 90° left"
+            aria-label="Rotate 90 degrees left"
+            :disabled="exporting"
+            @click="rotate(-1)"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button
+            data-testid="rotate-right"
+            class="icon-btn"
+            type="button"
+            title="Rotate 90° right"
+            aria-label="Rotate 90 degrees right"
+            :disabled="exporting"
+            @click="rotate(1)"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+          </button>
+          <button
+            data-testid="framing-reset"
+            class="btn btn--ghost framing__reset"
+            type="button"
+            :disabled="exporting"
+            @click="emit('framing', createFraming())"
+          >
+            Reset framing
+          </button>
+        </div>
+        <label class="framing__zoom">
+          <span class="framing__zoom-label">Zoom</span>
+          <input
+            data-testid="zoom-input"
+            class="framing__range"
+            type="range"
+            :min="MIN_ZOOM"
+            :max="MAX_ZOOM"
+            step="0.05"
+            :value="framing.zoom"
+            :disabled="exporting"
+            @input="setZoom"
+          />
+          <span class="framing__value">{{ zoomLabel }}</span>
+        </label>
       </div>
 
       <label class="field">

@@ -1,13 +1,31 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { formatStat } from "../card-utils";
+import {
+  computePortraitLayout,
+  normalizeFraming,
+  nudgeFraming,
+  panFraming,
+  portraitImageStyle,
+} from "../portrait";
 
 const props = defineProps({
   card: { type: Object, required: true },
   rarity: { type: Object, required: true },
+  framing: { type: Object, default: null },
+  interactive: { type: Boolean, default: false },
 });
 
+const emit = defineEmits(["framing"]);
+
 const frame = ref(null);
+const portraitArea = ref(null);
+
+const natural = reactive({ width: 0, height: 0 });
+const box = reactive({ width: 0, height: 0, scale: 1 });
+const drag = reactive({ active: false, pointerId: null, startX: 0, startY: 0, startFraming: null });
+
+let resizeObserver = null;
 
 const rarityImage = computed(() => `/assets/rarity/${props.rarity.file}`);
 const displayName = computed(() => props.card.name?.trim() || "Untitled card");
@@ -16,6 +34,117 @@ const badgeStyle = computed(() => ({
   color: "#0d1117",
   boxShadow: `0 0 10px color-mix(in srgb, ${props.rarity.color} 60%, transparent)`,
 }));
+
+const normalizedFraming = computed(() =>
+  props.framing ? normalizeFraming(props.framing) : null,
+);
+
+const layout = computed(() => {
+  if (!normalizedFraming.value) return null;
+
+  return computePortraitLayout({
+    naturalWidth: natural.width,
+    naturalHeight: natural.height,
+    containerWidth: box.width,
+    containerHeight: box.height,
+    framing: normalizedFraming.value,
+  });
+});
+
+const imageStyle = computed(() => portraitImageStyle(layout.value));
+
+function measure() {
+  const element = portraitArea.value;
+  if (!element) return;
+
+  const rect = element.getBoundingClientRect();
+  const width = element.clientWidth || rect.width;
+  const height = element.clientHeight || rect.height;
+
+  box.width = width;
+  box.height = height;
+  box.scale = element.clientWidth > 0 && rect.width > 0 ? rect.width / element.clientWidth : 1;
+}
+
+function onImageLoad(event) {
+  natural.width = event.target.naturalWidth || 0;
+  natural.height = event.target.naturalHeight || 0;
+  measure();
+}
+
+function onPointerDown(event) {
+  if (!props.interactive || !layout.value || event.button > 0) return;
+
+  event.preventDefault();
+  drag.active = true;
+  drag.pointerId = event.pointerId ?? null;
+  drag.startX = event.clientX;
+  drag.startY = event.clientY;
+  drag.startFraming = { ...normalizedFraming.value };
+
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+}
+
+function onPointerMove(event) {
+  if (!drag.active || !layout.value) return;
+  if (drag.pointerId !== null && event.pointerId !== drag.pointerId) return;
+
+  const scale = box.scale || 1;
+  const next = panFraming(
+    drag.startFraming,
+    layout.value,
+    (event.clientX - drag.startX) / scale,
+    (event.clientY - drag.startY) / scale,
+  );
+
+  emit("framing", { positionX: next.positionX, positionY: next.positionY });
+}
+
+function endDrag() {
+  drag.active = false;
+  drag.pointerId = null;
+  drag.startFraming = null;
+}
+
+function onKeyDown(event) {
+  if (!props.interactive || !normalizedFraming.value) return;
+
+  const step = event.shiftKey ? 20 : 5;
+  const moves = {
+    ArrowLeft: [step, 0],
+    ArrowRight: [-step, 0],
+    ArrowUp: [0, step],
+    ArrowDown: [0, -step],
+  };
+  const move = moves[event.key];
+  if (!move) return;
+
+  event.preventDefault();
+  emit("framing", nudgeFraming(normalizedFraming.value, move[0], move[1]));
+}
+
+watch(
+  () => props.card.image,
+  () => {
+    natural.width = 0;
+    natural.height = 0;
+    endDrag();
+  },
+);
+
+onMounted(() => {
+  measure();
+
+  if (typeof ResizeObserver === "function") {
+    resizeObserver = new ResizeObserver(() => measure());
+    if (portraitArea.value) resizeObserver.observe(portraitArea.value);
+  }
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+});
 
 defineExpose({ frame });
 </script>
@@ -36,17 +165,36 @@ defineExpose({ frame });
         style="position: absolute; height: 100%; width: 100%; left: 0; top: 0; right: 0; bottom: 0; color: transparent"
         :src="rarityImage"
       />
-      <div class="absolute inset-x-0 top-0 z-20 h-[45%] bg-black/20">
+      <div
+        ref="portraitArea"
+        data-testid="portrait-area"
+        class="wm-portrait absolute inset-x-0 top-0 z-20 h-[45%] bg-black/20"
+        :class="{ 'wm-portrait--interactive': interactive, 'is-dragging': drag.active }"
+        :tabindex="interactive ? 0 : undefined"
+        :aria-label="
+          interactive ? 'Portrait framing. Drag to reposition, arrow keys to nudge.' : undefined
+        "
+        :data-rotation="normalizedFraming?.rotation"
+        :data-zoom="normalizedFraming?.zoom"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="endDrag"
+        @pointercancel="endDrag"
+        @keydown="onKeyDown"
+      >
         <img
           alt=""
           loading="eager"
           decoding="async"
+          draggable="false"
           data-nimg="fill"
           data-testid="portrait"
-          class="object-cover"
-          style="position: absolute; height: 100%; width: 100%; left: 0; top: 0; right: 0; bottom: 0; color: transparent"
+          class="wm-portrait__img"
+          :class="{ 'wm-portrait__img--fallback': !layout }"
+          :style="imageStyle"
           sizes="240px"
           :src="card.image"
+          @load="onImageLoad"
         />
         <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/50 to-transparent"></div>
       </div>

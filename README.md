@@ -33,6 +33,10 @@ npm run preview # serve the production build
   badge color.
 - **Portrait** — click the dropzone or drag an image onto it. PNG, JPG and WebP
   up to 20 MB; the file stays in the browser as an object URL.
+- **Framing** — drag the portrait on the card to reposition it, rotate it 90°
+  left or right, and zoom from 1× to 4×. The portrait always covers its area, so
+  no background shows through. Reset framing recenters it; loading a card or a
+  new portrait also resets it.
 - **Name / description / attack / defense** — the preview updates as you type.
   Empty name renders as "Untitled card"; an empty description is hidden.
 - **Export PNG** — renders the inner 5:7 card frame at 5× device pixels, with
@@ -58,6 +62,7 @@ src/
   rarities.js                 Rarity config and colors
   examples.js                 The eight example cards
   card-utils.js               Stat formatting, slugs, upload validation
+  portrait.js                 Rotation / zoom / pan geometry for the portrait
   export.js                   Font/image waiting + html-to-image capture
   components/CardPreview.vue  Extracted card markup driven by props
   components/CardForm.vue     Inputs, dropzone, actions
