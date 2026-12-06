@@ -3,13 +3,222 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0c0d0c" />
-    <title>WikiMasters Card Studio</title>
+
+    <title>WikiMasters Card Maker — Free Online Card Studio</title>
+    <meta
+      name="description"
+      content="Create WikiMasters-style cards for free in your browser. Choose a rarity, upload a portrait, frame it, edit stats, and export a high-resolution PNG."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="application-name" content="WikiMasters Card Studio" />
+    <link rel="canonical" href="%SITE_URL%/" />
+
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/assets/logo.webp" type="image/webp" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/fonts/outfit-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/cards/albert-einstein.jpg"
+      as="image"
+      fetchpriority="high"
+    />
     <link rel="stylesheet" href="/card.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WikiMasters Card Studio" />
+    <meta property="og:title" content="WikiMasters Card Maker — Free Online Card Studio" />
+    <meta
+      property="og:description"
+      content="Create WikiMasters-style cards for free in your browser. Choose a rarity, upload a portrait, frame it, edit stats, and export a high-resolution PNG."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="WikiMasters Card Studio social preview with an example card and the words Build your card."
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WikiMasters Card Maker — Free Online Card Studio" />
+    <meta
+      name="twitter:description"
+      content="Create WikiMasters-style cards for free in your browser. Choose a rarity, upload a portrait, frame it, edit stats, and export a high-resolution PNG."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="WikiMasters Card Studio social preview with an example card and the words Build your card."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%/#website",
+            "url": "%SITE_URL%/",
+            "name": "WikiMasters Card Studio",
+            "alternateName": "WikiMasters Card Maker",
+            "description": "A free browser tool for creating WikiMasters-style cards and exporting them as high-resolution PNGs.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%SITE_URL%/#app",
+            "name": "WikiMasters Card Studio",
+            "url": "%SITE_URL%/",
+            "description": "Create WikiMasters-style cards in your browser: choose a rarity, upload and frame a portrait, edit the name, description, attack and defense, then export a 5x PNG.",
+            "applicationCategory": "DesignApplication",
+            "applicationSubCategory": "Card maker",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "disambiguatingDescription": "Unofficial fan-made card tool; not affiliated with wiki-masters.com.",
+            "offers": {
+              "@type": "Offer",
+              "price": 0,
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Six WikiMasters rarities",
+              "Portrait upload",
+              "Rotate, zoom and frame the portrait",
+              "Editable name, description, attack and defense",
+              "High-resolution PNG export"
+            ],
+            "screenshot": "%SITE_URL%/og-image.png",
+            "isPartOf": { "@id": "%SITE_URL%/#website" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "%SITE_URL%/#webpage",
+            "url": "%SITE_URL%/",
+            "name": "WikiMasters Card Maker — Free Online Card Studio",
+            "isPartOf": { "@id": "%SITE_URL%/#website" },
+            "about": { "@id": "%SITE_URL%/#app" },
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "%SITE_URL%/og-image.png",
+              "width": 1200,
+              "height": 630
+            },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0c0d0c;
+        color: #f2f4f3;
+        font-family: Inter, "Inter Fallback", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .seo-fallback {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 8vh 24px;
+        line-height: 1.6;
+      }
+
+      .seo-fallback__brand {
+        margin: 0 0 2rem;
+        color: #34d399;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .seo-fallback h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .seo-fallback p,
+      .seo-fallback li {
+        max-width: 62ch;
+        color: #a3aca7;
+      }
+
+      .seo-fallback ul {
+        padding-left: 1.25rem;
+      }
+
+      .seo-fallback a {
+        color: #34d399;
+      }
+
+      .seo-fallback footer {
+        margin-top: 3rem;
+        color: #a3aca7;
+        font-size: 12px;
+        opacity: 0.7;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="seo-fallback">
+        <header>
+          <p class="seo-fallback__brand">WikiMasters Card Studio</p>
+        </header>
+        <main>
+          <h1>WikiMasters Card Maker</h1>
+          <p>
+            Build WikiMasters-style cards in your browser, free and without an account.
+            Choose one of the six rarities, upload a portrait, rotate and frame it, edit
+            the name, description, attack and defense, then export a print-ready PNG.
+          </p>
+          <ul>
+            <li>Six rarities: C, PC, R, SR, UR and L</li>
+            <li>Portrait upload with rotation, zoom and repositioning</li>
+            <li>Live card preview at the original 5:7 proportions</li>
+            <li>High-resolution 5× PNG export with transparent rounded corners</li>
+            <li>Everything runs locally — uploaded images never leave your device</li>
+          </ul>
+          <noscript>
+            <p>This card studio needs JavaScript to render and export cards.</p>
+          </noscript>
+        </main>
+        <footer>Unofficial fan tool · card styles from wiki-masters.com</footer>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

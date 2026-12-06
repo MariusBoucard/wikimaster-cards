@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
 
       <section class="intro">
         <div>
-          <h1 class="intro__title">Build your <span>card</span>.</h1>
+          <h1 class="intro__title">Build your <span>WikiMasters card</span>.</h1>
           <p class="intro__copy">
             Pick a rarity, drop in a portrait, tune the stats, and export a print-ready
             PNG. Everything runs in your browser.

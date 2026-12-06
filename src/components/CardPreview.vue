@@ -14,6 +14,7 @@ const props = defineProps({
   rarity: { type: Object, required: true },
   framing: { type: Object, default: null },
   interactive: { type: Boolean, default: false },
+  loading: { type: String, default: "eager" },
 });
 
 const emit = defineEmits(["framing"]);
@@ -158,7 +159,7 @@ defineExpose({ frame });
     >
       <img
         alt=""
-        loading="eager"
+        :loading="loading"
         decoding="async"
         data-nimg="fill"
         class="scale-[1.8] object-cover"
@@ -184,7 +185,7 @@ defineExpose({ frame });
       >
         <img
           alt=""
-          loading="eager"
+          :loading="loading"
           decoding="async"
           draggable="false"
           data-nimg="fill"

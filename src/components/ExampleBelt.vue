@@ -36,7 +36,7 @@ function select(example) {
           @keydown.enter.prevent="select(example)"
           @keydown.space.prevent="select(example)"
         >
-          <CardPreview :card="example" :rarity="getRarity(example.rarity)" />
+          <CardPreview :card="example" :rarity="getRarity(example.rarity)" loading="lazy" />
         </button>
       </li>
     </ul>

@@ -25,6 +25,24 @@ npm run build   # production build in dist/
 npm run preview # serve the production build
 ```
 
+## Search and sharing
+
+The page ships with a title, meta description, canonical URL, Open Graph and
+Twitter tags, JSON-LD (`WebSite`, `WebApplication`, `WebPage`) and a visible
+no-JavaScript fallback. `npm run build` also writes `dist/robots.txt` and
+`dist/sitemap.xml`.
+
+Absolute URLs come from `VITE_SITE_URL`. Copy `.env.example` to `.env` (or set
+the variable in your host) and use the real HTTPS origin before deploying:
+
+```powershell
+VITE_SITE_URL=https://your-domain.example
+npm run build
+```
+
+The build warns and falls back to `https://wikimasters-card-studio.example`
+when the variable is missing. `demo.html` is deliberately `noindex`.
+
 ## Using the studio
 
 - **Example belt** — click any card to load its rarity, portrait and stats into
@@ -47,11 +65,17 @@ npm run preview # serve the production build
 ## Project layout
 
 ```
-index.html                    Vite entry
+index.html                    Vite entry, SEO/social head and no-JS fallback
 package.json                  vue, html-to-image, vite, @vitejs/plugin-vue
-vite.config.js                Vue plugin + jsdom test environment
+vite.config.js                Vue plugin, SEO output plugin + jsdom test environment
+.env.example                  Documented VITE_SITE_URL placeholder
+.agent/skills/seo/SKILL.md    SEO rules used for this site
+scripts/
+  seo.mjs                     URL normalization, robots.txt and sitemap.xml
+  seo.test.js                 Tests for the SEO helpers
 public/
   card.css                    Extracted card styles (page chrome removed)
+  og-image.png                1200x630 social preview image
   assets/fonts/*.woff2        Outfit + Inter
   assets/rarity/*.webp        Six rarity frames
   assets/cards/*              Example portraits
@@ -68,6 +92,7 @@ src/
   components/CardForm.vue     Inputs, dropzone, actions
   components/ExampleBelt.vue  Horizontally scrollable gallery
 demo.html                     Standalone static card reference
+wikimaster_sheets.py          A4 sheet/back-sheet layout for printing
 docs/superpowers/             Design and implementation plan
 raw/                          Original site stylesheets (regeneration source)
 build-css.mjs                 Regenerates public/card.css from raw/b.css
