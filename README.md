@@ -62,6 +62,99 @@ when the variable is missing. `demo.html` is deliberately `noindex`.
   `wikimasters-<rarity>-<slug(name)>.png`.
 - **Reset** — restores the default Albert Einstein UR card.
 
+## Printing sheets
+
+`wikimaster_sheets.py` tiles exported card PNGs onto A4 sheets for printing and
+cutting. It fills each page with as many cards as fit at the size you choose, and
+can produce a matching **back sheet** so the cards can be printed double-sided.
+
+Requirements: Python 3.10+ and Pillow.
+
+```powershell
+pip install pillow
+```
+
+Basic usage — the card size is given in **millimetres**:
+
+```powershell
+python wikimaster_sheets.py -W 60 -H 84 -i "C:\path\to\cards" -o "C:\path\to\prints"
+```
+
+With a back image and print-ready PDFs:
+
+```powershell
+python wikimaster_sheets.py -W 60 -H 84 -i "C:\path\to\cards" -o "C:\path\to\prints" `
+  --back "C:\Users\Marius\Downloads\Dos carte wikimaster.jpg" --pdf
+```
+
+If the back image is inside the input folder, `--back` can be omitted: a file
+whose name contains `dos`, `back`, `verso`, `arriere` or `reverse` is detected
+automatically. That file is never treated as a front.
+
+The export is 5:7 (e.g. 1040×1455 px), so `-W 60 -H 84` matches it exactly.
+Larger sheets or smaller cards hold more per page:
+
+| Card size | Cards per A4 |
+| --------- | ------------ |
+| 60 × 84 mm | 9 (3 × 3) |
+| 50 × 70 mm | 9 (3 × 3) |
+| 45 × 63 mm | 16 (4 × 4) |
+
+Useful options:
+
+- `--page A4` — page size name (`A4`, `A3`, `A5`, `Letter`, `Legal`) or
+  `WIDTHxHEIGHT` in mm. Default `A4`.
+- `--dpi 300` — raster resolution of the sheets.
+- `--margin 8` — page margin in mm.
+- `--gap 4` — space between cards in mm.
+- `--crop-marks` — draw corner ticks for cutting.
+- `--pdf` — also write multi-page `fronts.pdf` and `backs.pdf`.
+- `--flip-mode long|short|none` — how the back sheet is mirrored for manual
+  duplex printing; use `long` for normal portrait duplex (default), `short` if
+  your printer flips along the short edge, `none` for single-sided backgrounds.
+- `--back-rotate 0|90|180|270` — rotate the back artwork counter-clockwise when
+  the printer's output orientation turns the paper.
+- `--reverse-backs` — write `backs_*.png` and `backs.pdf` in reverse page order
+  for multi-sheet manual duplex.
+- `--duplex-pdf` — write `duplex.pdf` with pages interleaved front/back for a
+  printer's automatic duplex mode (backs are not mirrored).
+- `--corner-radius 0.055` — rounded-corner fraction of the card's short side
+  (`0` disables). The same mask is applied to fronts and backs, so the black
+  corners in the back JPEG print as clean white.
+
+Outputs are written to the output folder as `fronts_01.png`, `fronts_02.png`, …
+and, when a back is used, `backs_01.png`, `backs_02.png`, … (without the numeric
+suffix when there is a single page). The back sheet has a background in the same
+slots as the fronts on that page, mirrored across the page so it lines up after
+the sheet is flipped. Lost the options? Run:
+
+```powershell
+python wikimaster_sheets.py --help
+```
+
+### Double-sided printing
+
+The default `backs_*.png` sheets are laid out for **manual duplex**:
+
+1. Print the fronts at 100% / "actual size" (no scaling).
+2. Take the printed sheets, flip them along the long edge, and put them back in
+   the feed tray.
+3. Print the back sheets.
+
+With several sheets, flipping the stack also reverses page order. Add
+`--reverse-backs` so `backs_*.png` and `backs.pdf` are written in reverse order
+and can be printed in filename order.
+
+For a printer with **automatic duplex**, use `--duplex-pdf` instead. It writes
+one `duplex.pdf` with the pages interleaved (`front, back, front, back, …`; the
+printer handles the flipping). Backs in `duplex.pdf` are deliberately not
+mirrored, so don't print `backs_*.png` as a substitute for it.
+
+If the back comes out upside down, add `--back-rotate 180`. If manual flipping
+puts the cards in the wrong positions, use `--flip-mode short` instead of
+`long` (or `none` for single-sided backgrounds). Always test with one sheet
+first, and make sure the printer does not scale the pages.
+
 ## Project layout
 
 ```
